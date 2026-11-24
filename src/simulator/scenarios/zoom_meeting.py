@@ -33,6 +33,8 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+from simulator.types import validate_scene_id
+
 # ---------------------------------------------------------------------------
 # Room / Table size lookup tables
 # ---------------------------------------------------------------------------
@@ -356,7 +358,7 @@ def save_scenarios(scenarios: List[dict], output_dir: str) -> List[str]:
     out.mkdir(parents=True, exist_ok=True)
     paths = []
     for cfg in scenarios:
-        fname = f"{cfg['scene_id']}.json"
+        fname = f"{validate_scene_id(cfg['scene_id'])}.json"
         fpath = out / fname
         with open(fpath, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)

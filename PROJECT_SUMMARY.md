@@ -169,6 +169,8 @@ SceneConfig (JSON/YAML)
 | **BUG-10** | 재질 맵이 씬 상태에 전달되지 않음, 모든 쌍이 같은 잔향 시드 | 재질 전달, 쌍별 시드 |
 | **BUG-11** | WAV를 PCM int32로 표시해 float 값이 재해석됨 | IEEE float32 WAV |
 | **BUG-12** | 채널별 이득 무시, 배열 오차 미적용, 재개 시 ID만 비교, GUI 왕복에서 음원·장애물·ID 손실 | 감사 개선 설계 §4 참조 |
+| **BUG-13** | `scene_id`에 `../`를 넣으면 QC 격리가 출력 루트 밖 폴더를 삭제 (감사 261125 C33) | `validate_scene_id`를 설정 검증과 모든 쓰기 지점에 적용 |
+| **BUG-14** | 합성 HRTF의 ITD 좌우 반전, 정위 시험이 같은 부호를 기대 (감사 261125 C10) | 가까운 귀가 먼저 도달하도록 수정, SOFA와 귀 순서 대조 시험 추가 |
 
 감사(2026-11-20)와 개선 설계는 [review_docs/261120_1716_fresh_eyes_audit.md](review_docs/261120_1716_fresh_eyes_audit.md), [design_md/W100000/W1_audit_remediation_design.md](design_md/W100000/W1_audit_remediation_design.md)에 있다.
 

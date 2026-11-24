@@ -29,6 +29,7 @@ if str(_SRC) not in sys.path:
 from simulator.types import (
     SceneConfig,
     VALID_SAMPLE_RATES,
+    validate_scene_id,
 )
 
 # ---------------------------------------------------------------------------
@@ -243,6 +244,10 @@ class SceneConfigValidator:
         _require_type(scene_id, str, "scene_id")
         if not scene_id.strip():
             raise ValidationError("scene_id must be a non-empty string.", field_path="scene_id")
+        try:
+            validate_scene_id(scene_id)
+        except ValueError as exc:
+            raise ValidationError(str(exc), field_path="scene_id") from exc
 
         seed = _require_field(raw_config, "seed", "")
         if not isinstance(seed, int):

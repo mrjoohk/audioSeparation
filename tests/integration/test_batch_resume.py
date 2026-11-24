@@ -111,6 +111,23 @@ def test_qc_failure_quarantines(tmp_path, monkeypatch):
     assert not (tmp_path / ".staging").exists()
 
 
+def test_quarantine_never_deletes_outside_output_root(tmp_path, monkeypatch):
+    """A scene_id with path separators used to make QC quarantine delete foreign folders
+    (audit 261125 INT-F-07).  Also when the config bypassed the validator."""
+    import simulator.scene_pipeline as sp
+    monkeypatch.setattr(sp, "SUM_TOLERANCE_REL", -1.0)
+    out = tmp_path / "a" / "out"
+    for rel in ("../../precious", "../precious"):
+        victim = tmp_path / "a" / "precious"
+        victim.mkdir(parents=True, exist_ok=True)
+        (victim / "data.txt").write_text("keep")
+        cfg = _cfg(out)
+        cfg.scene_id = rel
+        with pytest.raises(ValueError):
+            simulate_scene(cfg)
+        assert (victim / "data.txt").read_text() == "keep"
+
+
 def test_rerender_replaces_previous_output(tmp_path):
     cfg = _cfg(tmp_path)
     r1 = simulate_scene(cfg)

@@ -25,7 +25,9 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 from scipy.io import wavfile
 
-RENDERER_VERSION = "w1-static_v1/2026.11.21c"  # c: late tail starts after direct arrival
+from simulator.types import validate_scene_id
+
+RENDERER_VERSION = "w1-static_v1/2026.11.25a"  # a: synthetic HRTF ITD sign (near ear leads)
 MANIFEST_SCHEMA_VERSION_V2 = "2.0.0"
 MANIFEST_NAME = "scene_manifest.json"
 STAGING_DIRNAME = ".staging"
@@ -121,6 +123,9 @@ class SceneStaging:
     """
 
     def __init__(self, output_root: str, scene_id: str) -> None:
+        # Last line of defence: commit/quarantine delete <root>/<scene_id>, so an id with
+        # path parts would delete folders outside the output root.
+        validate_scene_id(scene_id)
         self.output_root = Path(output_root)
         self.scene_id = scene_id
         self.dir = self.output_root / STAGING_DIRNAME / f"{scene_id}-{uuid.uuid4().hex[:12]}"

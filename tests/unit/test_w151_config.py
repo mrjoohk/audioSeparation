@@ -392,3 +392,15 @@ class TestEntityValidation:
         back = scene_config_to_dict(cfg)
         assert back["render"] == {"tail": "trim"} and "extras" not in back
         assert SceneConfigValidator().validate(back) == cfg
+
+
+# --- scene_id path safety (audit 261125 UFB-F-67) -----------------------------------
+
+@pytest.mark.parametrize("sid", ["..", "../evil", "../../evil", "a/b", "a\\b", "C:/x", ".staging", "_quarantine",
+                                 "evil.", "evil\n", "x" * 65])
+def test_unsafe_scene_id_rejected(sid):
+    raw = _minimal_raw()
+    raw["scene_id"] = sid
+    with pytest.raises(ValidationError) as ei:
+        SceneConfigValidator().validate(raw)
+    assert ei.value.field_path == "scene_id"

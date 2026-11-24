@@ -7,6 +7,7 @@ Audio: float32 NumPy arrays, channel-major ordering.
 """
 from __future__ import annotations
 
+import re
 import warnings
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Tuple, Union
@@ -29,6 +30,24 @@ MIN_SOURCE_MIC_DIST_M: float = 0.1
 MAX_SOURCE_MIC_DIST_M: float = 25.0
 DEFAULT_DURATION_S: float = 5.0          # single scene-length default (render + trajectories)
 DEFAULT_TICK_RATE_HZ: float = 50.0
+
+# scene_id names a directory directly under the output root (and under _quarantine/),
+# so it must be exactly one safe path component: no separators or drive letters, no
+# "." / "..", no leading "." or "_" (.staging, _quarantine are reserved), no trailing
+# "." (Windows drops it, aliasing another scene).
+SCENE_ID_PATTERN = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9_-])?")
+SCENE_ID_MAX_LEN: int = 64
+
+
+def validate_scene_id(scene_id: str) -> str:
+    """Return ``scene_id`` unchanged, or raise ValueError if it is not one safe path component."""
+    if not isinstance(scene_id, str) or len(scene_id) > SCENE_ID_MAX_LEN \
+            or not SCENE_ID_PATTERN.fullmatch(scene_id):
+        raise ValueError(
+            f"scene_id {scene_id!r} must be 1-{SCENE_ID_MAX_LEN} letters, digits, '.', '-', '_' "
+            "(start with a letter or digit, not end with '.')."
+        )
+    return scene_id
 
 # ---------------------------------------------------------------------------
 # Room / Geometry Types

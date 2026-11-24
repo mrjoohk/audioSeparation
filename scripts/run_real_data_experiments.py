@@ -774,8 +774,13 @@ def stage_blind4_build(a):
     print(json.dumps(summary))
 
 
-def blind4_verdict(rows, sessions, cand, base, rules_path=None):
-    """Design §18 verdicts from scene rows: session means -> approved decision rules (gate.decide)."""
+def blind4_verdict(rows, sessions, cand, base, rules_path=None, conditions=None):
+    """Design §18 verdicts from scene rows: session means -> approved decision rules (gate.decide).
+
+    ``conditions`` (session -> condition) is needed to judge REQ-405; the condition axes are not
+    approved yet, so without it REQ-405 is inconclusive (audit 261125 C18).  The REQ-303 entry
+    covers only the SI-SDRi clause of the requirement.
+    """
     from evaluation.gate import decide, load_rules
     per = {}                                                          # session -> role -> metric mean
     roles = {"candidate": cand, "fixed_baseline": base, "unprocessed": "unprocessed"}
@@ -784,14 +789,15 @@ def blind4_verdict(rows, sessions, cand, base, rules_path=None):
             rr_ = [r for r in rows if r["system"] == sysname and r["scene_id"].rsplit("_", 1)[0] == s]
             per.setdefault(s, {})[role] = {k: float(np.mean([r[k] for r in rr_])) for k in ("wer", "cpwer", "der")}
     rules = load_rules(str(rules_path or ROOT / "configs" / "decision_rules.yaml"))
-    gate = decide(rules, per, "candidate")
+    gate = decide(rules, per, "candidate", conditions)
     by_id = {c["id"]: c for c in gate["comparisons"]}
 
     def combine(vs):
         return "fail" if "fail" in vs else ("inconclusive" if "inconclusive" in vs else "pass")
     sdr = session_paired(rows, cand, base, "si_sdri_db")
     verdict = {
-        "REQ-303": {"rule": f"cand - base SI-SDRi >= +{REQ303_GAIN_DB} dB", **sdr,
+        "REQ-303": {"rule": f"cand - base SI-SDRi >= +{REQ303_GAIN_DB} dB",
+                    "not_covered": "held-out microphone arrays clause (>= 3 arrays, drop <= half of baseline)", **sdr,
                     "verdict": "pass" if sdr["mean_diff"] >= REQ303_GAIN_DB else "fail"},
         "REQ-305": {"rule": "decision_rules wer_vs_fixed_baseline (cpWER)", **by_id["wer_vs_fixed_baseline"],
                     "verdict": by_id["wer_vs_fixed_baseline"]["verdict"]},

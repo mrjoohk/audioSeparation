@@ -763,7 +763,7 @@ b.noise        # float32 [C, T]
 | `qc` | `fail_on_clip` | 클리핑을 실패로 처리 |
 | 최상위 | `reference_receiver` | 라벨·SNR 기준 채널 (기본: 첫 수음기) |
 
-지원 범위는 `static_v1`이다. 이동 음원·수음기, `omni`가 아닌 지향성, 바이노럴은 렌더 전에 `UnsupportedProfileError`로 거부한다. ID는 영문·숫자·`.`·`-`·단일 `_`만 쓸 수 있고 씬 안에서 고유해야 한다.
+지원 범위는 `static_v1`이다. 이동 음원·수음기, `omni`가 아닌 지향성, 바이노럴은 렌더 전에 `UnsupportedProfileError`로 거부한다. 음원·수음기 ID는 영문·숫자·`.`·`-`·단일 `_`만 쓸 수 있고 씬 안에서 고유해야 한다. `scene_id`는 영문·숫자·`.`·`-`·`_` 1–64자이며, 영문·숫자로 시작하고 `.`로 끝날 수 없다. 폴더 이름으로 쓰이므로 경로(`../`, `a/b`)는 설정 검증에서 거부한다.
 
 ---
 
@@ -952,7 +952,8 @@ A. ISM과 재질 계산은 결정론적입니다. `motion` 파라미터가 있�
 .venv/Scripts/python.exe scripts/run_baseline_experiment.py --train 120 --test 30 --workers 8
 # W3: 도메인 격차(커리큘럼·보정·증강·CORAL, 대리 실측 영역)와 요인 제거 대시보드
 .venv/Scripts/python.exe scripts/run_domain_gap_experiment.py --workers 8
-# W4: 릴리스 게이트(종료 코드 0 통과 / 1 실패 / 2 보류)
+# W4: 릴리스 게이트(종료 코드 0 통과 / 1 실패 / 2 사용법·입력 오류 / 3 보류)
+# 장면을 세션별로 평균하고, 20세션 미만·빠진 값·조건 라벨 없음은 보류다. blind 비교는 --blind-checkpoint <동결 해시>가 필요하다
 .venv/Scripts/python.exe scripts/release_gate.py --comparison reports/experiments/domain_gap_v1/eval_proxy_test/comparison.json --candidate M2_aug_coral --fixed-baseline M0_baseline
 # 신경 분리기: REQ-401 1 h 벤치마크, REQ-303 강건성, REQ-302 폐루프 보정
 .venv/Scripts/python.exe scripts/run_neural_benchmark.py --steps 4000 --workers 8
@@ -1012,6 +1013,8 @@ A. ISM과 재질 계산은 결정론적입니다. `motion` 파라미터가 있�
 .venv/Scripts/python.exe scripts/bench_throughput.py --workers 8
 .venv/Scripts/python.exe scripts/progress_report.py
 .venv/Scripts/python.exe scripts/trace_check.py --strict
+# 저장된 blind4·blind5 행으로 판정 재계산(오디오·모델을 쓰지 않음)
+.venv/Scripts/python.exe scripts/recheck_blind_verdicts.py
 ```
 
 | 모듈 | 역할 |

@@ -101,6 +101,10 @@ def test_blind4_verdict_applies_approved_cpwer_rules(rr):
     assert v["REQ-303"]["verdict"] == "pass" and v["REQ-305"]["verdict"] == "pass"
     assert v["REQ-305"]["metric"] == "cpwer" and v["REQ-402"]["cpwer"]["metric"] == "cpwer"
     assert v["REQ-402"]["verdict"] == "pass"                        # 0.60 vs 0.84 = -28.6 %, DER -42 pp
+    assert v["REQ-405"]["verdict"] == "inconclusive"                # no condition labels (audit 261125 C18)
+    assert "arrays" in v["REQ-303"]["not_covered"]                  # only the SI-SDRi clause is judged
+    _, v2, _ = rr.blind4_verdict(rows, sess, "v3-mix", "v2-base", conditions={s: "room" for s in sess})
+    assert v2["REQ-405"]["verdict"] == "pass"
     rows, sess = _rows(24, cand_cp=0.72, sdr_gain=1.0)              # worse than baseline, small SDR gain
     _, v, _ = rr.blind4_verdict(rows, sess, "v3-mix", "v2-base")
     assert v["REQ-303"]["verdict"] == "fail" and v["REQ-305"]["verdict"] == "fail" and v["REQ-402"]["verdict"] == "fail"

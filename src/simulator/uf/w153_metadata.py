@@ -25,7 +25,9 @@ _SRC = _HERE.parent.parent.parent  # .../src/
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
 
-from simulator.types import AcousticSummary, SceneConfig, SourceTrajectory, ReceiverTrajectory
+from simulator.types import (
+    AcousticSummary, SceneConfig, SourceTrajectory, ReceiverTrajectory, validate_scene_id,
+)
 
 # ---------------------------------------------------------------------------
 # Schema version for manifests
@@ -267,6 +269,7 @@ def write_scene_manifest(
     Returns:
         The manifest dict (same content as the file).
     """
+    validate_scene_id(scene_id)
     # Validate audio_files existence (warn, don't fail)
     for af in audio_files:
         if not Path(af).exists():

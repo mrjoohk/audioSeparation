@@ -490,3 +490,27 @@ def test_late_tail_never_precedes_direct_path():
     rir = generate_static_rir(dp, refl, _make_no_occlusion(), fs=16000)
     assert np.all(rir.h[: dp.delay_samples] == 0.0)
     assert int(np.flatnonzero(rir.h)[0]) == dp.delay_samples
+
+
+class TestSyntheticHrtfEarOrder:
+    """Azimuth is positive to the right: the near ear must lead *and* be louder
+    (audit 261125 UFA-F-10: the ITD had the opposite sign of the ILD)."""
+
+    @pytest.mark.parametrize("fs", [16000, 48000])
+    @pytest.mark.parametrize("az_deg", [20.0, 45.0, 90.0, 135.0])
+    @pytest.mark.parametrize("side", [1.0, -1.0])
+    def test_near_ear_leads_and_is_louder(self, fs, az_deg, side):
+        from simulator.uf.w124_rir_rendering import _synthetic_hrtf
+        az = math.radians(side * az_deg)
+        left, right = _synthetic_hrtf(az, 0.0, n_taps=128, fs=fs)
+        near, far = (right, left) if side > 0 else (left, right)
+        lag = float(np.argmax(np.abs(far)) - np.argmax(np.abs(near)))
+        lat = math.asin(abs(math.sin(az)))
+        expected = 0.0875 / 343.0 * (lat + math.sin(lat)) * fs
+        assert lag == pytest.approx(expected, abs=1.0)
+        assert np.sum(near ** 2) > np.sum(far ** 2)
+
+    def test_front_source_is_symmetric(self):
+        from simulator.uf.w124_rir_rendering import _synthetic_hrtf
+        left, right = _synthetic_hrtf(0.0, 0.0, n_taps=128, fs=16000)
+        np.testing.assert_allclose(left, right)

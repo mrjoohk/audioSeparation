@@ -117,6 +117,20 @@ def test_binaural_render_with_measured_hrtf(tmp_path):
     assert 10 * np.log10(Pr.sum() / Pl.sum()) > 6.0                   # source on the right (-x)
 
 
+@pytest.mark.parametrize("x_local", [1.0, -1.0])
+def test_synthetic_and_sofa_hrtf_agree_on_ear_order(tmp_path, x_local):
+    """Independent convention check: the synthetic model must lead at the same ear as a
+    SOFA set (audit 261125 UFA-F-10)."""
+    from simulator.receiver_models import binaural_response
+    sofa = _fake_sofa(tmp_path / "s.sofa")
+    d = np.array([x_local, 0.0, 0.0])
+    order = []
+    for hrtf in (None, {"sofa": sofa}):
+        onset = {e: int(np.argmax(np.abs(binaural_response(e, 0.0, FS, hrtf=hrtf)(d)))) for e in "LR"}
+        order.append(np.sign(onset["L"] - onset["R"]))
+    assert order[0] == order[1] != 0
+
+
 def test_hrtf_requires_existing_sofa_and_binaural():
     from simulator.config_resolver import check_profile, resolve_config
     base = {"scene_id": "x", "room": {"type": "shoebox", "dimensions": {"L": 5.0, "W": 4.0, "H": 3.0}},

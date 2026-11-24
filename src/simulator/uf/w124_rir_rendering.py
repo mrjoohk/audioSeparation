@@ -347,7 +347,7 @@ def _synthetic_hrtf(
 
     Parameters
     ----------
-    az_rad : float   azimuth (rad)  [-π, π]
+    az_rad : float   azimuth (rad)  [-π, π], positive = right
     el_rad : float   elevation (rad) [-π/2, π/2]
     n_taps : int     filter length
     fs     : int     sample rate
@@ -388,9 +388,10 @@ def _synthetic_hrtf(
         window = np.hanning(n_taps)
         return (h * window).astype(np.float64)
 
-    # Positive ITD means left ear leads (source on the right)
-    left_delay  = max(0.0, -itd_samples)   # lead when negative az (source left)
-    right_delay = max(0.0,  itd_samples)   # lead when positive az (source right)
+    # Positive azimuth = source on the right: the right (near) ear leads and the left
+    # ear is delayed.  (Until 2026-11-25 the two were swapped, opposite to the ILD.)
+    left_delay  = max(0.0,  itd_samples)
+    right_delay = max(0.0, -itd_samples)
 
     left_hrtf  = _sinc_fir(left_delay,  n_taps) * ild_left
     right_hrtf = _sinc_fir(right_delay, n_taps) * ild_right

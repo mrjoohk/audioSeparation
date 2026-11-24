@@ -120,6 +120,14 @@ def test_binaural_itd_front_source(tmp_path):
     assert abs(tau) < 50e-6
 
 
+@pytest.mark.parametrize("x, near", [(2.0, 1), (6.0, 0)])          # right ear side = -x
+def test_binaural_near_ear_leads(tmp_path, x, near):
+    b = _binaural(tmp_path, [x, 1.5, 3.0])
+    tau = gcc_phat(b.references[0, near], b.references[0, 1 - near], FS, max_tau=0.001)
+    assert 0.0005 < tau < 0.0008                              # far ear lags by ~0.66 ms
+    assert np.sum(b.references[0, near] ** 2) > np.sum(b.references[0, 1 - near] ** 2)
+
+
 def test_binaural_localization_random_yaw(tmp_path):
     """Lateral angle from ITD (Woodworth inverse) over random head orientations: RMS < 5°."""
     rng = np.random.default_rng(0)
@@ -128,7 +136,7 @@ def test_binaural_localization_random_yaw(tmp_path):
     for i in range(12):
         yaw = float(rng.uniform(-180, 180))
         b = _binaural(tmp_path / str(i), [2.0, 1.5, 3.0], yaw=yaw, sid=f"b{i}")
-        itd = gcc_phat(b.references[0, 0], b.references[0, 1], FS, max_tau=0.001)
+        itd = gcc_phat(b.references[0, 1], b.references[0, 0], FS, max_tau=0.001)   # left lags: source on the right
         grid = np.linspace(-np.pi / 2, np.pi / 2, 3601)
         est = grid[np.argmin(np.abs(r / c * (grid + np.sin(grid)) - itd))]
         d = np.array([2.0, 1.5, 3.0]) - np.array([4.0, 1.5, 3.0])

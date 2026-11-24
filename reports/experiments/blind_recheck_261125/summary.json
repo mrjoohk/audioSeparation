@@ -1,0 +1,384 @@
+{
+ "note": "Re-judge the stored blind4 / blind5 rows with the corrected gate (audit 261125 C17, C18, EXP-F-25).",
+ "min_scenes_per_session": 10,
+ "blind4": {
+  "candidate": "v3-mix",
+  "baseline": "v2-base",
+  "frozen_sha256": "39e9a93eebd5b04b5a4bfc969c8e894dee5a9870200a84a696a8afcc48685cf3",
+  "original_verdict": {
+   "REQ-303": "fail",
+   "REQ-305": "inconclusive",
+   "REQ-402": "fail",
+   "REQ-405": "pass"
+  },
+  "as_counted": {
+   "n_sessions": 24,
+   "REQ-303_si_sdri_clause": {
+    "mean_diff": 0.9332744306859571,
+    "ci95": [
+     0.4894869581113518,
+     1.4036325075612557
+    ],
+    "verdict": "fail",
+    "not_covered": "held-out microphone arrays clause (>= 3 arrays, drop <= half of baseline)"
+   },
+   "REQ-305_cpwer_clause": "inconclusive",
+   "REQ-402_cpwer_der_rules": "fail",
+   "REQ-405": {
+    "verdict": "inconclusive",
+    "reason": "no condition label for 24 of 24 sessions",
+    "conditions": [
+     {
+      "condition": "all",
+      "n_sessions": 24,
+      "degradation_pp": -3.552437889097149,
+      "fails": false
+     }
+    ]
+   },
+   "comparisons": {
+    "wer_vs_fixed_baseline": {
+     "n_sessions": 24,
+     "candidate_mean": 0.9079861082795274,
+     "reference_mean": 0.9594887244347734,
+     "change": -5.150261615524599,
+     "paired_diff_ci95": [
+      -0.12072599867214795,
+      0.019219970327274596
+     ],
+     "verdict": "inconclusive",
+     "reason": "improvement not significant (CI upper >= 0)"
+    },
+    "wer_vs_unprocessed": {
+     "n_sessions": 24,
+     "candidate_mean": 0.9079861082795274,
+     "reference_mean": 0.82266756562273,
+     "change": 0.10370962247942071,
+     "paired_diff_ci95": [
+      0.004807610501092356,
+      0.1677791858690911
+     ],
+     "verdict": "fail",
+     "reason": null
+    },
+    "der_vs_unprocessed": {
+     "n_sessions": 24,
+     "candidate_mean": 0.5928905011405176,
+     "reference_mean": 0.9202229160679279,
+     "change": -32.73324149274104,
+     "paired_diff_ci95": [
+      -0.3561371620810301,
+      -0.3004645885525407
+     ],
+     "verdict": "pass",
+     "reason": null
+    }
+   },
+   "rules_sha256": "8e32a7e6ad84ea6afb7f5a8032d99f02f62d157cfbb55943e0a0e4e388b7bc59"
+  },
+  "room_regression": {
+   "status": "reference only (condition axes not approved)",
+   "verdict": "fail",
+   "conditions": [
+    {
+     "condition": "nsf-ROOM_10030",
+     "n_sessions": 7,
+     "degradation_pp": -3.259772304133017,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10032",
+     "n_sessions": 5,
+     "degradation_pp": -7.532893232008348,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10033",
+     "n_sessions": 6,
+     "degradation_pp": -10.468827625238745,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10034",
+     "n_sessions": 5,
+     "degradation_pp": 0.4048776753104111,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10035",
+     "n_sessions": 1,
+     "degradation_pp": 36.012940325521704,
+     "fails": true
+    }
+   ]
+  },
+  "plain_wer_vs_unprocessed": {
+   "n_sessions": 24,
+   "mean_diff": 0.3848074921820937,
+   "ci95": [
+    0.3147670897101741,
+    0.453343250879187
+   ]
+  },
+  "unique_pairs": {
+   "n_scenes_before": 652,
+   "n_duplicates": 226,
+   "n_scenes": 362,
+   "dropped_sessions": {
+    "MTG_32000": 9,
+    "MTG_32008": 5,
+    "MTG_32023": 6,
+    "MTG_32024": 5,
+    "MTG_32040": 9,
+    "MTG_32045": 5,
+    "MTG_32053": 5,
+    "MTG_32060": 6,
+    "MTG_32062": 9,
+    "MTG_32073": 5
+   },
+   "n_sessions": 14,
+   "REQ-303_si_sdri_clause": {
+    "mean_diff": 0.691983799770754,
+    "ci95": [
+     0.16102447606902698,
+     1.1746332708062772
+    ],
+    "verdict": "fail",
+    "not_covered": "held-out microphone arrays clause (>= 3 arrays, drop <= half of baseline)"
+   },
+   "REQ-305_cpwer_clause": "inconclusive",
+   "REQ-402_cpwer_der_rules": "inconclusive",
+   "REQ-405": {
+    "verdict": "inconclusive",
+    "reason": "14 < min_sessions 20; no condition label for 14 of 14 sessions",
+    "conditions": [
+     {
+      "condition": "all",
+      "n_sessions": 14,
+      "degradation_pp": -3.4345209789624116,
+      "fails": false
+     }
+    ]
+   },
+   "comparisons": {
+    "wer_vs_fixed_baseline": {
+     "n_sessions": 14,
+     "candidate_mean": 0.9292872137475285,
+     "reference_mean": 0.9662979691562683,
+     "change": -3.701075540873977,
+     "paired_diff_ci95": null,
+     "verdict": "inconclusive",
+     "reason": "14 < min_sessions 20"
+    },
+    "wer_vs_unprocessed": {
+     "n_sessions": 14,
+     "candidate_mean": 0.9292872137475285,
+     "reference_mean": 0.813370964112087,
+     "change": 0.14251338534315772,
+     "paired_diff_ci95": null,
+     "verdict": "inconclusive",
+     "reason": "14 < min_sessions 20"
+    },
+    "der_vs_unprocessed": {
+     "n_sessions": 14,
+     "candidate_mean": 0.5940772740338414,
+     "reference_mean": 0.921537579819265,
+     "change": -32.74603057854236,
+     "paired_diff_ci95": null,
+     "verdict": "inconclusive",
+     "reason": "14 < min_sessions 20"
+    }
+   },
+   "rules_sha256": "8e32a7e6ad84ea6afb7f5a8032d99f02f62d157cfbb55943e0a0e4e388b7bc59"
+  }
+ },
+ "blind5": {
+  "candidate": "v4-real",
+  "baseline": "v2-base",
+  "frozen_sha256": "5554f37d609e275a06cbe428fd5653ebd59d30a8acf3e019049a4dca3be58402",
+  "original_verdict": {
+   "REQ-303": "pass",
+   "REQ-305": "pass",
+   "REQ-402": "pass",
+   "REQ-405": "pass"
+  },
+  "as_counted": {
+   "n_sessions": 26,
+   "REQ-303_si_sdri_clause": {
+    "mean_diff": 4.329395704790591,
+    "ci95": [
+     3.5920840814273935,
+     5.091295193084839
+    ],
+    "verdict": "pass",
+    "not_covered": "held-out microphone arrays clause (>= 3 arrays, drop <= half of baseline)"
+   },
+   "REQ-305_cpwer_clause": "pass",
+   "REQ-402_cpwer_der_rules": "pass",
+   "REQ-405": {
+    "verdict": "inconclusive",
+    "reason": "no condition label for 26 of 26 sessions",
+    "conditions": [
+     {
+      "condition": "all",
+      "n_sessions": 26,
+      "degradation_pp": -16.508898891437443,
+      "fails": false
+     }
+    ]
+   },
+   "comparisons": {
+    "wer_vs_fixed_baseline": {
+     "n_sessions": 26,
+     "candidate_mean": 0.6421995175179368,
+     "reference_mean": 0.8662327128781642,
+     "change": -22.403319536022735,
+     "paired_diff_ci95": [
+      -0.2605677379319559,
+      -0.18719720231727682
+     ],
+     "verdict": "pass",
+     "reason": null
+    },
+    "wer_vs_unprocessed": {
+     "n_sessions": 26,
+     "candidate_mean": 0.6421995175179368,
+     "reference_mean": 0.8368594310935182,
+     "change": -0.23260765947420908,
+     "paired_diff_ci95": [
+      -0.2435030600989567,
+      -0.14652772618515006
+     ],
+     "verdict": "pass",
+     "reason": null
+    },
+    "der_vs_unprocessed": {
+     "n_sessions": 26,
+     "candidate_mean": 0.35518012612953037,
+     "reference_mean": 0.8899122433547222,
+     "change": -53.473211722519174,
+     "paired_diff_ci95": [
+      -0.561481225975278,
+      -0.5083809521245406
+     ],
+     "verdict": "pass",
+     "reason": null
+    }
+   },
+   "rules_sha256": "8e32a7e6ad84ea6afb7f5a8032d99f02f62d157cfbb55943e0a0e4e388b7bc59"
+  },
+  "room_regression": {
+   "status": "reference only (condition axes not approved)",
+   "verdict": "pass",
+   "conditions": [
+    {
+     "condition": "nsf-ROOM_10027",
+     "n_sessions": 5,
+     "degradation_pp": -18.90420311084523,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10031",
+     "n_sessions": 3,
+     "degradation_pp": -11.514584478363588,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10036",
+     "n_sessions": 11,
+     "degradation_pp": -11.331759839722974,
+     "fails": false
+    },
+    {
+     "condition": "nsf-ROOM_10038",
+     "n_sessions": 7,
+     "degradation_pp": -25.073891993014854,
+     "fails": false
+    }
+   ]
+  },
+  "plain_wer_vs_unprocessed": {
+   "n_sessions": 26,
+   "mean_diff": 0.2457205654357956,
+   "ci95": [
+    0.20782821196040108,
+    0.2842017920444938
+   ]
+  },
+  "unique_pairs": {
+   "n_scenes_before": 846,
+   "n_duplicates": 225,
+   "n_scenes": 585,
+   "dropped_sessions": {
+    "MTG_32175": 9,
+    "MTG_32250": 6,
+    "MTG_32254": 7,
+    "MTG_32264": 6,
+    "MTG_32265": 8
+   },
+   "n_sessions": 21,
+   "REQ-303_si_sdri_clause": {
+    "mean_diff": 3.834839598068539,
+    "ci95": [
+     3.084818094577023,
+     4.5616031690570376
+    ],
+    "verdict": "pass",
+    "not_covered": "held-out microphone arrays clause (>= 3 arrays, drop <= half of baseline)"
+   },
+   "REQ-305_cpwer_clause": "pass",
+   "REQ-402_cpwer_der_rules": "pass",
+   "REQ-405": {
+    "verdict": "inconclusive",
+    "reason": "no condition label for 21 of 21 sessions",
+    "conditions": [
+     {
+      "condition": "all",
+      "n_sessions": 21,
+      "degradation_pp": -13.764105440290503,
+      "fails": false
+     }
+    ]
+   },
+   "comparisons": {
+    "wer_vs_fixed_baseline": {
+     "n_sessions": 21,
+     "candidate_mean": 0.6659368579330777,
+     "reference_mean": 0.8624249900498212,
+     "change": -19.648813211674355,
+     "paired_diff_ci95": [
+      -0.24194461135584763,
+      -0.15308269869759403
+     ],
+     "verdict": "pass",
+     "reason": null
+    },
+    "wer_vs_unprocessed": {
+     "n_sessions": 21,
+     "candidate_mean": 0.6659368579330777,
+     "reference_mean": 0.8440094037022923,
+     "change": -0.21098407788833856,
+     "paired_diff_ci95": [
+      -0.2354656024606637,
+      -0.11961802950897327
+     ],
+     "verdict": "pass",
+     "reason": null
+    },
+    "der_vs_unprocessed": {
+     "n_sessions": 21,
+     "candidate_mean": 0.368644557880206,
+     "reference_mean": 0.8980043311634844,
+     "change": -52.935977328327844,
+     "paired_diff_ci95": [
+      -0.5541482100083214,
+      -0.5018932830020593
+     ],
+     "verdict": "pass",
+     "reason": null
+    }
+   },
+   "rules_sha256": "8e32a7e6ad84ea6afb7f5a8032d99f02f62d157cfbb55943e0a0e4e388b7bc59"
+  }
+ }
+}

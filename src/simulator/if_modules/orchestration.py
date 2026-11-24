@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 from simulator.types import (
+    validate_scene_id,
     AcousticSummary, ArrayConfig, ExecutionSummary,
     MicSpec, PlausibilityReport, SceneConfig,
 )
@@ -97,6 +98,7 @@ class SimulatorOrchestrator:
         Returns:
             Manifest dict.
         """
+        validate_scene_id(scene_id)
         summary_path = os.path.join(self.output_dir, scene_id, "acoustic_summary.json")
         export_acoustic_summary(acoustic_summary, summary_path)
 

@@ -5,7 +5,7 @@
 * 기준: [WBS 개요 §5](../../design_md/WBS_Overview_3D_Audio_Separation.md), [감사 보고서](../../review_docs/261120_1716_fresh_eyes_audit.md)의 권고 순서, [W1 감사 개선 설계](../../design_md/W100000/W1_audit_remediation_design.md)
 * 우선순위 원칙: 첫 종단 간 검증(16 kHz, 정적 회의실, 두 화자, 고정 기준 마이크, 분리+ASR)을 먼저 통과시킨 뒤, 측정한 실패를 근거로 이동·배열·기기·규모 확장 순서를 정한다.
 * 진척률 계산: 단계마다 검증 가능한 항목 수로 센다(항목 가중치 동일). 항목은 **코드와 시험, 또는 승인된 결정 문서**가 있을 때만 완료로 표시한다. 설계 제안만 있고 확인되지 않은 항목은 미완료다.
-* 최종 갱신: 2026-11-24, v4 학습과 새 장소 blind5(NOTSOFAR-1 eval 26세션) 정식 판정 반영 — 57/57 (커밋 `fd867f9` 이후 작업 트리)
+* 최종 갱신: 2026-11-25, 감사 261125에 따라 판정 상태와 게이트 정정(설계 §19.2) — 55/57 (커밋 `df00595` 이후 작업 트리)
 
 ## 단계 목록 (우선순위 순)
 
@@ -18,7 +18,7 @@
 | 5 | 기준 학습과 실측 dev 평가 (첫 종단 간 검증) | W3·W4 | F-05, F-06 | 8/8 |
 | 6 | 동적 장면·센서 확장 (WBS Phase 2) | W1·W2 | F-09 | 6/6 |
 | 7 | 도메인 격차 축소 (WBS Phase 3) | W3 | F-10 | 7/7 |
-| 8 | 후속 태스크 입증과 배포 판정 (WBS Phase 4) | W4 | F-05, F-06, F-12 | 8/8 |
+| 8 | 후속 태스크 입증과 배포 판정 (WBS Phase 4) | W4 | F-05, F-06, F-12 | 6/8 |
 
 ## 단계별 항목
 
@@ -89,16 +89,16 @@
 - [x] 기기·환경 강건성 증강(선형, 위상차 보존)과 미지 방·배열 3종 평가 실험 (REQ-303) — `training/augment.py`, `reports/experiments/domain_gap_v1/`
 - [x] 도메인 적응(CORAL, 라벨 없는 대상 데이터) 통합과 dev 쌍 비교 기반 채택; BCE는 진단 (REQ-304) — `training/adaptation.py`
 - [x] REQ-302 분포 일치 KL ≤ 0.1: 대리 실측 300세션에 폐루프 보정 2회 반복으로 KL 0.211→0.151→0.059, RT60 0.5 s 수용 중앙값 0.459 s(±0.075 이내). 실측 세션 적용은 W3 실측 자료 항목에 남음 — `reports/experiments/calibration_v1/`
-- [x] REQ-303 미지 영역 +1.5 dB — **충족(새 장소 blind5로 판정, 2026-11-24)**: dev1로만 고른 v4-real(해시 `5554f37d…`, NOTSOFAR train + AMI 반반)을 NOTSOFAR-1 eval 26세션 846장면(학습·선택·blind4에 쓰지 않은 4개 방)에서 한 번 열었다. v2 base 대비 +4.33 dB(세션 CI +3.59~+5.09), 원음 대비 +4.48 dB. 같은 장비·말뭉치의 새 방·새 화자 일반화이며 배열 형상은 가정이다. 앞선 blind4 v3-mix는 +0.93 dB로 미달이었다 — `reports/experiments/blind5_notsofar/result.json`, 설계 §19·§19.1
+- [x] REQ-303 미지 영역 +1.5 dB — **이 조항 충족(새 장소 blind5로 판정, 2026-11-24). REQ-303 전체는 부분 충족: 미지 배열 3종 조항은 v4-real로 미측정(설계 §19.2)**: dev1로만 고른 v4-real(해시 `5554f37d…`, NOTSOFAR train + AMI 반반)을 NOTSOFAR-1 eval 26세션 846장면(학습·선택·blind4에 쓰지 않은 4개 방)에서 한 번 열었다. v2 base 대비 +4.33 dB(세션 CI +3.59~+5.09), 원음 대비 +4.48 dB. 같은 장비·말뭉치의 새 방·새 화자 일반화이며 배열 형상은 가정이다. 앞선 blind4 v3-mix는 +0.93 dB로 미달이었다 — `reports/experiments/blind5_notsofar/result.json`, 설계 §19·§19.1
 - [x] 실측 자료로 보정·적응 효과 검증(효과 없음 확인): 보정 — AMI dev RT60 분포로 보정한 cal은 dev에서 robust 대비 +0.20 dB(CI −0.15~0.56, 유의하지 않음), 다른 장소인 blind_test에서는 base보다 −2.00 dB. 적응 — 신경 분리기 입력 특징에 대역별 CORAL을 연결하고 라벨 없는 dev-a 혼합음 80장면으로 맞춘 뒤 dev-b 80장면에서 측정: SI-SDRi base −1.34 / robust −0.71 / cal −0.79 dB(사전 규칙 CI 하한 > 0 불충족, 채택 안 함), DER은 0.01–0.02 개선. v2 모델에 같은 규칙을 적용하니 robust+CORAL이 +0.74 dB(CI 0.08~1.36)로 채택 조건을 충족했다. 다만 3개 모델 다중 비교를 보정하면 CI가 −0.05~1.49 dB로 0을 포함한다. base −0.85, cal +0.49(CI −0.13~1.15)는 채택하지 않음 — `training/neural.py::fit_feature_coral`, `reports/experiments/real_v1/ami_adapt.json`, `reports/experiments/real_v2/ami_adapt.json`
 
-### 8. 후속 태스크 입증과 배포 판정 — 완료
+### 8. 후속 태스크 입증과 배포 판정 — 진행 중
 
 - [x] 버전 고정 벤치마크: 선언 해시 검증, 샤드에서 자체 복원, 결정적 순서, 서버 3곳 텐서 해시 일치, 변조·누락 검출 (REQ-403) — `evaluation/benchmark.py`, `test_stage8.py`
 - [x] 위치·추적 지표와 요구사항 초안(REQ-406, W414): 방위 오차, 재현율·정밀도, ID 전환, 단절; 이동 음원 추적 재현율 > 0.8 — `evaluation/localization.py`
 - [x] 요인 제거·조합 대시보드(영향 %, 상호작용, 지표 간 상관, PDF) (REQ-404) — `evaluation/ablation.py`, `reports/experiments/ablation_v1/ablation.pdf`
-- [x] 회귀 게이트와 blind 판정: 0.5 %p WER 회귀 차단, 표본 부족 시 보류, 규칙 `proposed`면 권고 표시, CI 종료 코드 (REQ-405) — `evaluation/gate.py`, `scripts/release_gate.py`, `reports/gate/`
-- [x] 요구사항–시험–증거 추적표: 32개 요구사항, `--strict` 통과 (F-12) — `configs/traceability.yaml`, `scripts/trace_check.py`, `reports/traceability.md`
+- [x] 회귀 게이트와 blind 판정: 0.5 %p WER 회귀 차단, 표본 부족 시 보류, 규칙 `proposed`면 권고 표시, CI 종료 코드 (REQ-405) — `evaluation/gate.py`, `scripts/release_gate.py`, `reports/gate/` (2026-11-25: 근거가 빠지면 보류, 세션 단위 집계, 종료 코드 3 = 보류)
+- [x] 요구사항–시험–증거 추적표: 32개 요구사항, `--strict` 통과 (F-12) — `configs/traceability.yaml`, `scripts/trace_check.py`, `reports/traceability.md` (2026-11-25: 상태 어휘를 나눔. 부분 충족 10, 미충족 2, 파일만 확인 20)
 - [x] REQ-401 합성 벤치마크 SI-SDRi ≥ 8 dB: 1 h(360장면) 잠금 벤치마크에서 BLSTM PIT 신경 분리기 8.28 dB(CI 7.77–8.77), 평가 93 s — `training/neural.py`, `reports/experiments/req401_neural/`
-- [x] REQ-305 후속 태스크로 본 격차 축소 — **충족(blind5 정식 판정, 2026-11-24)**: 승인된 cpWER 규칙으로 v4-real vs v2 base 0.642 vs 0.866, −22.4 %p(세션 CI −26.1~−18.7). 앞선 blind4 v3-mix는 −5.15 %p로 보류였다 — `reports/experiments/blind5_notsofar/result.json`, 설계 §17·§19.1
-- [x] REQ-402 ASR·화자 구분 무결성 — **충족(blind5 정식 판정, 2026-11-24)**: cpWER 원음 0.837 → v4-real 0.642(상대 −23.3 %, 목표 ≤ −15 %), DER 0.890 → 0.355(−53.5 %p). 두 조건 모두 통과. 시간순 결합 WER은 여전히 원음보다 높지만(0.655 대 0.410) 수용 지표가 아니다(§17) — `reports/experiments/blind5_notsofar/result.json`, 설계 §19.1
+- [ ] REQ-305 후속 태스크로 본 격차 축소 — **부분 충족(2026-11-25 정정, 설계 §19.2)**: cpWER 조항은 충족, 통과 모델 v4-real의 요인 귀속표가 없음. cpWER 판정: 승인된 cpWER 규칙으로 v4-real vs v2 base 0.642 vs 0.866, −22.4 %p(세션 CI −26.1~−18.7). 앞선 blind4 v3-mix는 −5.15 %p로 보류였다 — `reports/experiments/blind5_notsofar/result.json`, 설계 §17·§19.1
+- [ ] REQ-402 ASR·화자 구분 무결성 — **부분 충족(2026-11-25 정정, 설계 §19.2)**: 승인 규칙은 충족, 요구사항 전제(SNR 5 dB·중첩 30 %)를 확인하지 않음. 승인 규칙 판정: cpWER 원음 0.837 → v4-real 0.642(상대 −23.3 %, 목표 ≤ −15 %), DER 0.890 → 0.355(−53.5 %p). 두 조건 모두 통과. 시간순 결합 WER은 여전히 원음보다 높지만(0.655 대 0.410) 수용 지표가 아니다(§17) — `reports/experiments/blind5_notsofar/result.json`, 설계 §19.1

@@ -374,3 +374,14 @@ class TestBuildDatasetIndex:
 
         assert index["n_scenes"] == 0
         assert index["scenes"] == []
+
+
+def test_manifest_rejects_unsafe_scene_id(tmp_path):
+    """The legacy manifest writer also builds a path from scene_id (audit 261125 UFB-F-67)."""
+    from simulator.types import AcousticSummary
+    import inspect
+    kw = {k: 0.0 for k in inspect.signature(AcousticSummary).parameters}
+    with pytest.raises(ValueError):
+        write_scene_manifest(scene_id="../evil", output_dir=str(tmp_path / "out"), audio_files=[], rir_files=[],
+                             metadata_json_path="p.json", acoustic_summary=AcousticSummary(**kw))
+    assert not (tmp_path / "evil").exists()
