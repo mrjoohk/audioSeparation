@@ -13,6 +13,16 @@
 - 실행 환경·검사:
   - 프로젝트 `.venv`(Python 3.14, numpy, scipy, pyyaml, pytest). 생성: `py -3.14 -m venv .venv` 후 `pip install numpy scipy matplotlib pyyaml pytest plotly`
   - 필수 검사: `.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider` 전체 통과
+  - 자원 예약(2026-11-30): **1분 넘는 CPU 작업과 모든 GPU 작업은 예약을 거쳐 실행하고, `--workers`/`--threads`를 예약한 값에 맞춘다.** 여러 세션이 이 PC를 함께 쓴다(2026-11-28~29 다른 세션의 실험과 겹쳐 REQ-201 시간 시험이 거짓으로 실패했다).
+    - 코드와 사용법은 작업공간 공용 스킬 `resource-lease`(`ai_skills/skills/general/resource-lease`, SKILL.md)에 있고, 이 PC의 다른 프로젝트(ai_study의 Ollama 평가 등)도 같은 예약을 쓴다(2026-12-14 이 저장소의 예약 코드를 그리로 옮김). `src/leases.py`와 `scripts/resource_lease.py`는 공용 코드를 그대로 불러 쓰는 입구다. 공용 코드는 `AI_SKILLS_HOME`, 없으면 이 저장소 위쪽의 `ai_skills`에서 찾고, 없으면 예약 명령·작업대가 오류로 멈춘다. 예약 규칙을 바꿀 때는 공용 스킬을 고친다.
+    - 정책은 작업공간 루트(`ai_skills` 옆, 저장소 밖)의 `resource_lease.toml`에 있다: 예약 파일 `E:\audioSeperation\runtime\leases.json`(곁에 기록 `leases.log.jsonl`), CPU 12스레드 중 예약 예산 10(나머지 2는 짧은 확인·대화용), GPU 예약은 한 번에 하나. 예약 파일은 예약이 잡혀 있을 때 옮기지 않는다(예약이 두 파일로 갈라진다).
+    - 지금 예약: `.venv/Scripts/python.exe scripts/resource_lease.py status`. 맨 아래 "예약 밖 GPU 작업"에는 nvidia-smi가 보는 CUDA 프로세스 중 GPU 예약에 속하지 않은 것이 PID·시작 시각·명령과 함께 나온다(예약 보유 프로세스의 자식·손자는 그 예약에 속한다. 화면을 그리는 앱(C+G)은 세지 않는다). 여기 보이는 작업은 예약을 막지 않으므로, GPU를 쓰려는 세션은 이 목록도 보고 겹칠지 판단한다. 다른 세션의 작업이면 끄거나 멈추지 않는다.
+    - 실험: `.venv/Scripts/python.exe scripts/resource_lease.py run --name d2-e3 --gpu --cpu 4 --expect 3h -- .venv/Scripts/python.exe scripts/run_d2_experiments.py --workers 4`
+    - 전체 시험: `.venv/Scripts/python.exe scripts/resource_lease.py run --name pytest --cpu 2 --expect 5m -- .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider`
+    - 부하 측정처럼 PC를 혼자 써야 하면 `--cpu 10`(GPU도 쓰면 `--gpu`)으로 예산 전부를 잡는다.
+    - 자리가 없으면 기다린다. 먼저 기다린 요청이 제 몫을 잡아 두어 뒤 요청에 밀리지 않는다. `--no-wait`이면 바로, `--timeout 30m`이면 그 뒤 종료 코드 75로 끝난다. `run`은 명령이 끝나면 예약을 풀고 명령의 종료 코드를 돌려준다. 명령에는 `RESOURCE_LEASE_ID`·`RESOURCE_LEASE_CPU`·`RESOURCE_LEASE_GPU`가 넘어가고, 그 안에서 다시 `run`하면 바깥 예약을 쓴다.
+    - 이미 도는 프로세스에는 `acquire --name … --cpu N --pid <Windows PID>`로 예약을 붙인다(Git Bash의 `$$`·`$!`는 Windows PID가 아니다). `--pid` 없이 `--expect`만 주면 그 시간 뒤 풀린다. `release <ID>`로 일찍 푼다. 보유 프로세스가 끝난 예약은 다음 조회 때 지워진다(생성 시각으로 PID 재사용을 가린다).
+    - 실험 작업대 대기열도 같은 예약을 받아야 작업을 시작한다(GPU 학습 GPU+CPU 4, CPU 학습·평가 6, 데이터 발행 `workers`, 장면 렌더 1). 임시 폴더에서 도는 작업대(시험)는 예약을 쓰지 않는다.
   - GUI 로직은 `tests/unit/test_app_callbacks.py`(gradio 스텁)로 검사한다. 실제 UI는 `.claude/launch.json`의 `gui` 구성(`app.py`, 포트 7860)으로 띄워 확인한다. 이 PC에서 Smart App Control이 켜져 있으면 `pydantic_core`·`torch` DLL이 막힌다(2026-11-22 해제 후 Gradio·CUDA 동작 확인).
   - CUDA 학습(torch 2.15+cu132, cuDNN 9.26)은 드롭아웃 다층 LSTM을 학습한 프로세스가 종료 처리 중 0xC0000409로 끝난다. `run_real_data_experiments.py`는 CUDA 학습 단계 뒤 종료 처리를 건너뛴다.
   - 이 PC의 C 드라이브 공간이 부족하여 `data/external/`은 `E:\audioSeperation\data\external`로 옮기고 정션으로 연결했다(2026-11-22). 큰 내려받기·생성 자료는 E 드라이브에 둔다.
